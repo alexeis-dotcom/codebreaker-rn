@@ -1,12 +1,14 @@
 import React from 'react';
-import { View, Text, Button, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import GuessInput from '../components/GuessInput';
+import { Colors, Spacing } from '../constants/theme';
 
 interface SetupScreenProps {
   onCodeSet: (code: number[]) => void;
+  loading?: boolean;
 }
 
-const SetupScreen: React.FC<SetupScreenProps> = ({ onCodeSet }) => {
+const SetupScreen: React.FC<SetupScreenProps> = ({ onCodeSet, loading = false }) => {
   const [code, setCode] = React.useState<(number | null)[]>([null, null, null, null]);
 
   const isCodeComplete = code.every((digit) => digit !== null);
@@ -23,11 +25,12 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onCodeSet }) => {
       <Text style={styles.instructions}>
         Player 2, look away! Enter a 4-digit code using numbers 1-9.
       </Text>
-      <GuessInput code={code} onCodeChange={setCode} />
-      <Button
-        title="Set Secret Code"
-        onPress={handleSetCode}
-        disabled={!isCodeComplete}
+      <GuessInput
+        code={code}
+        onCodeChange={setCode}
+        onSubmit={handleSetCode}
+        submitDisabled={!isCodeComplete || loading}
+        submitLabel="Submit"
       />
     </View>
   );
@@ -38,22 +41,22 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f7f9fc',
-    padding: 20,
+    backgroundColor: Colors.background,
+    padding: Spacing.lg,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 15,
+    color: Colors.text,
+    marginBottom: Spacing.md,
     textAlign: 'center',
   },
   instructions: {
     fontSize: 18,
-    color: '#666',
+    color: Colors.textSecondary,
     textAlign: 'center',
-    marginBottom: 30,
-    paddingHorizontal: 20,
+    marginBottom: Spacing.xl,
+    paddingHorizontal: Spacing.lg,
   },
 });
 

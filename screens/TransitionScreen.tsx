@@ -1,5 +1,8 @@
 import React from 'react';
-import { View, Text, Button, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import Button from '../components/Button';
+import Card from '../components/Card';
+import { Colors, Spacing, FontSizes } from '../constants/theme';
 
 interface TransitionScreenProps {
   onStartGuessing: () => void;
@@ -8,10 +11,18 @@ interface TransitionScreenProps {
 const TransitionScreen: React.FC<TransitionScreenProps> = ({ onStartGuessing }) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.message}>
-        Code has been set! Pass the device to the Guesser.
-      </Text>
-      <Button title="Start Guessing" onPress={onStartGuessing} />
+      <View style={styles.content}>
+        <View style={styles.iconContainer}>
+          <Text style={styles.icon}>🔒</Text>
+        </View>
+        <Card style={styles.card}>
+          <Text style={styles.title}>Code Set!</Text>
+          <Text style={styles.message}>
+            The secret code has been set. Pass the device to the Guesser to start playing.
+          </Text>
+        </Card>
+        <Button title="Start Guessing" onPress={onStartGuessing} />
+      </View>
     </View>
   );
 };
@@ -19,17 +30,37 @@ const TransitionScreen: React.FC<TransitionScreenProps> = ({ onStartGuessing }) 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: Colors.backgroundAlt,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#eefcff',
-    padding: 20,
+    padding: Spacing.lg,
+  },
+  content: {
+    width: '100%',
+    maxWidth: 400,
+    alignItems: 'center',
+  },
+  iconContainer: {
+    marginBottom: Spacing.xl,
+  },
+  icon: {
+    fontSize: 80,
+  },
+  card: {
+    marginBottom: Spacing.xxl,
+  },
+  title: {
+    fontSize: FontSizes.xxl,
+    fontWeight: 'bold',
+    color: Colors.primary,
+    marginBottom: Spacing.md,
+    textAlign: 'center',
   },
   message: {
-    fontSize: 22,
-    color: '#333',
+    fontSize: FontSizes.md,
+    color: Colors.textSecondary,
     textAlign: 'center',
-    marginBottom: 30,
-    lineHeight: 30,
+    lineHeight: 24,
   },
 });
 

@@ -1,29 +1,30 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import GuessInput from '../components/GuessInput';
 import GuessHistory from '../components/GuessHistory';
-
-interface Guess {
-  id: number;
-  guess: number[];
-  wellPlaced: number;
-  misplaced: number;
-}
+import { Colors, Spacing } from '../constants/theme';
+import { Guess } from '../types/game';
 
 interface GuessingScreenProps {
   guesses: Guess[];
-  maxAttempts: number;
   onSubmitGuess: (guess: number[]) => void;
+  loading?: boolean;
+  remainingAttempts: number;
 }
 
 const GuessingScreen: React.FC<GuessingScreenProps> = ({
   guesses,
-  maxAttempts,
   onSubmitGuess,
+  loading = false,
+  remainingAttempts,
 }) => {
-  const [currentGuess, setCurrentGuess] = React.useState<(number | null)[]>([null, null, null, null]);
+  const [currentGuess, setCurrentGuess] = React.useState<(number | null)[]>([
+    null,
+    null,
+    null,
+    null,
+  ]);
 
-  const attemptsLeft = maxAttempts - guesses.length;
   const isGuessComplete = currentGuess.every((digit) => digit !== null);
 
   const handleSubmit = () => {
@@ -36,25 +37,18 @@ const GuessingScreen: React.FC<GuessingScreenProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.historyContainer}>
-        <GuessHistory guesses={guesses} />
+        <GuessHistory guesses={guesses} remainingAttempts={remainingAttempts} />
       </View>
       <View style={styles.bottomContainer}>
         <View style={styles.inputContainer}>
-          <GuessInput code={currentGuess} onCodeChange={setCurrentGuess} />
-          <Pressable
-            style={({ pressed }) => [
-              styles.submitButton,
-              !isGuessComplete && styles.disabledButton,
-              pressed && styles.pressedButton,
-            ]}
-            onPress={handleSubmit}
-            disabled={!isGuessComplete}
-            role="button"
-          >
-            <Text style={styles.buttonText}>Submit Guess</Text>
-          </Pressable>
+          <GuessInput
+            code={currentGuess}
+            onCodeChange={setCurrentGuess}
+            onSubmit={handleSubmit}
+            submitDisabled={!isGuessComplete || loading}
+            submitLabel="Submit"
+          />
         </View>
-        <Text style={styles.attemptsText}>Attempts left: {attemptsLeft}</Text>
       </View>
     </View>
   );
@@ -63,43 +57,18 @@ const GuessingScreen: React.FC<GuessingScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'space-between',
-    backgroundColor: '#f7f9fc',
+    backgroundColor: Colors.background,
   },
   historyContainer: {
     flex: 1,
+    paddingTop: Spacing.sm,
   },
   bottomContainer: {
-    flex: 1,
-    justifyContent: 'space-around',
+    paddingBottom: Spacing.lg,
+    paddingHorizontal: Spacing.md,
   },
   inputContainer: {
     alignItems: 'center',
-  },
-  attemptsText: {
-    textAlign: 'center',
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#555',
-    paddingVertical: 15,
-  },
-  submitButton: {
-    marginTop: 20,
-    backgroundColor: '#3498db',
-    paddingVertical: 12,
-    paddingHorizontal: 30,
-    borderRadius: 25,
-  },
-  disabledButton: {
-    backgroundColor: '#bdc3c7',
-  },
-  pressedButton: {
-    backgroundColor: '#2980b9',
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
   },
 });
 

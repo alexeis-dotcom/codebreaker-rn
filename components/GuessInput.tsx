@@ -1,12 +1,24 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import DigitBox from './DigitBox';
+import { Colors, Spacing, BorderRadius, FontSizes } from '../constants/theme';
+import { DigitBoxSize } from '../types/components';
 
 interface GuessInputProps {
   code: (number | null)[];
   onCodeChange: (code: (number | null)[]) => void;
+  onSubmit?: () => void;
+  submitDisabled?: boolean;
+  submitLabel?: string;
 }
 
-const GuessInput: React.FC<GuessInputProps> = ({ code, onCodeChange }) => {
+const GuessInput: React.FC<GuessInputProps> = ({
+  code,
+  onCodeChange,
+  onSubmit,
+  submitDisabled = false,
+  submitLabel = 'Submit',
+}) => {
   const handleNumberPress = (num: number) => {
     const newCode = [...code];
     const emptyIndex = newCode.findIndex((val) => val === null);
@@ -31,40 +43,77 @@ const GuessInput: React.FC<GuessInputProps> = ({ code, onCodeChange }) => {
     onCodeChange(newCode);
   };
 
+  const isCodeFull = code.every((val) => val !== null);
+  const isCodeEmpty = code.every((val) => val === null);
+
   return (
     <View style={styles.container}>
       <View style={styles.codeContainer}>
         {code.map((digit, index) => (
-          <View key={index} style={styles.slot}>
-            <Text style={styles.digit}>{digit}</Text>
-          </View>
+          <DigitBox key={index} digit={digit !== null ? digit : ''} size={DigitBoxSize.Large} />
         ))}
       </View>
-      <View style={styles.keypad}>
-        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
+      <View style={styles.keypadContainer}>
+        <View style={styles.numberKeypad}>
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
+            const isDisabled = isCodeFull;
+            return (
+              <Pressable
+                key={num}
+                style={({ pressed }) => [
+                  styles.key,
+                  pressed && styles.pressed,
+                  isDisabled && styles.disabledKey,
+                ]}
+                onPress={() => handleNumberPress(num)}
+                disabled={isDisabled}
+                role="button"
+              >
+                <Text style={[styles.keyText, isDisabled && styles.disabledKeyText]}>{num}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <View style={styles.actionButtonsColumn}>
           <Pressable
-            key={num}
-            style={({ pressed }) => [styles.key, pressed && styles.pressed]}
-            onPress={() => handleNumberPress(num)}
+            style={({ pressed }) => [
+              styles.actionKey,
+              isCodeEmpty && styles.disabledKey,
+              pressed && !isCodeEmpty && styles.pressed,
+            ]}
+            onPress={handleClear}
+            disabled={isCodeEmpty}
             role="button"
           >
-            <Text style={styles.keyText}>{num}</Text>
+            <Text style={[styles.actionKeyText, isCodeEmpty && styles.disabledKeyText]}>Clear</Text>
           </Pressable>
-        ))}
-        <Pressable
-          style={({ pressed }) => [styles.key, pressed && styles.pressed]}
-          onPress={handleClear}
-          role="button"
-        >
-          <Text style={styles.keyText}>Clear</Text>
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [styles.key, pressed && styles.pressed]}
-          onPress={handleBackspace}
-          role="button"
-        >
-          <Text style={styles.keyText}>Back</Text>
-        </Pressable>
+          <Pressable
+            style={({ pressed }) => [
+              styles.actionKey,
+              isCodeEmpty && styles.disabledKey,
+              pressed && !isCodeEmpty && styles.pressed,
+            ]}
+            onPress={handleBackspace}
+            disabled={isCodeEmpty}
+            role="button"
+          >
+            <Text style={[styles.actionKeyText, isCodeEmpty && styles.disabledKeyText]}>Back</Text>
+          </Pressable>
+          {onSubmit && (
+            <Pressable
+              style={({ pressed }) => [
+                styles.submitKey,
+                submitDisabled && styles.disabledSubmitKey,
+                pressed && styles.pressed,
+              ]}
+              onPress={onSubmit}
+              disabled={submitDisabled}
+              role="button"
+            >
+              <Text style={styles.submitKeyText}>{submitLabel}</Text>
+            </Pressable>
+          )}
+        </View>
       </View>
     </View>
   );
@@ -78,52 +127,84 @@ const styles = StyleSheet.create({
   codeContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginBottom: 30,
+    marginBottom: Spacing.md,
+    gap: Spacing.xs,
   },
-  slot: {
+  keypadContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    gap: Spacing.md,
+  },
+  numberKeypad: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    width: 192, // 3 columns * 60px + 2 gaps * 6px
+    gap: 6,
+  },
+  actionButtonsColumn: {
+    flexDirection: 'column',
+    gap: 6,
+  },
+  key: {
     width: 60,
     height: 60,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    borderWidth: 2,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    marginHorizontal: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.2,
-    shadowRadius: 1.41,
-    elevation: 2,
-  },
-  digit: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  keypad: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    maxWidth: 300,
-  },
-  key: {
-    width: 75,
-    height: 75,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: '#eee',
-    borderRadius: 37.5,
-    margin: 8,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.round,
   },
   keyText: {
-    fontSize: 24,
-    color: '#555',
+    fontSize: FontSizes.lg,
+    color: Colors.textLight,
   },
   pressed: {
-    backgroundColor: '#ddd',
+    backgroundColor: Colors.pressed,
+    transform: [{ scale: 0.95 }],
+  },
+  disabledKey: {
+    opacity: 0.5,
+  },
+  disabledKeyText: {
+    color: Colors.textTertiary,
+  },
+  actionKey: {
+    width: 60,
+    height: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.round,
+  },
+  actionKeyText: {
+    fontSize: FontSizes.sm,
+    fontWeight: '600',
+    color: Colors.textLight,
+  },
+  submitKey: {
+    width: 60,
+    height: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: Colors.primary,
+    borderWidth: 1,
+    borderColor: Colors.primary,
+    borderRadius: BorderRadius.round,
+  },
+  disabledSubmitKey: {
+    backgroundColor: Colors.secondary,
+    borderColor: Colors.secondary,
+    opacity: 0.7,
+  },
+  submitKeyText: {
+    fontSize: FontSizes.sm,
+    fontWeight: 'bold',
+    color: Colors.white,
   },
 });
 

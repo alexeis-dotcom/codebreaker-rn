@@ -43,3 +43,6 @@ yarn-error.*
 # Log files
 expo.log
 expo_output.log
+
+# Env files
+.env

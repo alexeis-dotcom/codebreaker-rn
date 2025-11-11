@@ -4,21 +4,21 @@ This is a React Native (Expo) implementation of the classic "Code Breaker" game.
 
 ## Features
 
--   **2-Player, Pass-and-Play**: Designed for two players to play on a single device.
--   **Secret Code**: A 4-digit code using numbers from 1 to 9. Duplicates are allowed.
--   **Limited Attempts**: The guesser has 10 attempts to crack the code.
--   **Detailed Feedback**: For each guess, the game provides feedback on the number of "Well Placed" and "Misplaced" digits.
--   **State-Driven UI**: The game flow is managed by a central state machine, ensuring a clean and predictable user experience.
--   **Cross-Platform**: Built with Expo, allowing it to run on web, Android, and iOS.
+- **2-Player, Pass-and-Play**: Designed for two players to play on a single device.
+- **Secret Code**: A 4-digit code using numbers from 1 to 9. Duplicates are allowed.
+- **Limited Attempts**: The guesser has 10 attempts to crack the code.
+- **Detailed Feedback**: For each guess, the game provides feedback on the number of "Well Placed" and "Misplaced" digits.
+- **State-Driven UI**: The game flow is managed by a central state machine, ensuring a clean and predictable user experience.
+- **Cross-Platform**: Built with Expo, allowing it to run on web, Android, and iOS.
 
 ## Project Structure
 
 The project is organized into the following directories:
 
--   `/assets`: Contains static assets like images and fonts.
--   `/components`: Reusable React Native components used across different screens.
--   `/screens`: The main screens of the application, each corresponding to a specific game phase.
--   `/utils`: Utility functions, including the core game logic.
+- `/assets`: Contains static assets like images and fonts.
+- `/components`: Reusable React Native components used across different screens.
+- `/screens`: The main screens of the application, each corresponding to a specific game phase.
+- `/utils`: Utility functions, including the core game logic.
 
 ## Component Usage
 
@@ -28,15 +28,15 @@ This is the main component of the application. It manages the game's state, incl
 
 ### Screens
 
--   **`SetupScreen.tsx`**: The initial screen where the Codemaker sets the 4-digit secret code.
--   **`TransitionScreen.tsx`**: A simple screen to hide the secret code while the device is passed to the Guesser.
--   **`GuessingScreen.tsx`**: The main game screen where the Guesser submits their guesses and views the history of their attempts.
--   **`GameOverScreen.tsx`**: The final screen that displays whether the Guesser won or lost, reveals the secret code, and provides an option to play again.
+- **`SetupScreen.tsx`**: The initial screen where the Codemaker sets the 4-digit secret code.
+- **`TransitionScreen.tsx`**: A simple screen to hide the secret code while the device is passed to the Guesser.
+- **`GuessingScreen.tsx`**: The main game screen where the Guesser submits their guesses and views the history of their attempts.
+- **`GameOverScreen.tsx`**: The final screen that displays whether the Guesser won or lost, reveals the secret code, and provides an option to play again.
 
 ### Components
 
--   **`GuessInput.tsx`**: A reusable component that provides a 4-slot input for the code and a number pad for entering digits. It's used in both the `SetupScreen` and `GuessingScreen`.
--   **`GuessHistory.tsx`**: A component that displays a list of the Guesser's previous attempts and the feedback for each guess.
+- **`GuessInput.tsx`**: A reusable component that provides a 4-slot input for the code and a number pad for entering digits. It's used in both the `SetupScreen` and `GuessingScreen`.
+- **`GuessHistory.tsx`**: A component that displays a list of the Guesser's previous attempts and the feedback for each guess.
 
 ## Installation
 
@@ -50,8 +50,29 @@ npm install
 
 You can run the application on web, Android, or iOS using the following commands:
 
--   **Web**: `npm run web`
--   **Android**: `npm run android`
--   **iOS**: `npm run ios`
+- **Web**: `npm run web`
+- **Android**: `npm run android`
+- **iOS**: `npm run ios`
 
 The application will start in development mode with hot-reloading enabled.
+
+## Code Quality
+
+This project uses ESLint and Prettier to maintain code quality and consistency.
+
+### Available Scripts
+
+- **`npm run lint`**: Run ESLint to check for code issues
+- **`npm run lint:fix`**: Automatically fix ESLint errors where possible
+- **`npm run format`**: Format all code using Prettier
+- **`npm run format:check`**: Check if code is formatted correctly
+- **`npm run type-check`**: Run TypeScript type checking
+- **`npm run check`**: Run all checks (lint, format check, and type check)
+
+### Code Style
+
+- **ESLint**: Configured with TypeScript, React, React Hooks, and React Native rules
+- **Prettier**: Configured with consistent formatting rules (single quotes, 2 spaces, 100 char width)
+- **EditorConfig**: Ensures consistent editor settings across the team
+
+Before committing code, make sure to run `npm run check` to ensure all code quality checks pass.
