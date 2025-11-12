@@ -7,6 +7,7 @@ export interface Guess {
 
 export interface GameInfo {
   id: number;
+  code: number[];
   maxAttempts: number;
   remainingAttempts: number;
   isSolved: boolean;

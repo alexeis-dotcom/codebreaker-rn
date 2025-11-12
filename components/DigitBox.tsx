@@ -1,9 +1,21 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
 import { Colors, BorderRadius, FontSizes } from '../constants/theme';
-import { DigitBoxSize, DigitBoxVariant } from '../types/components';
 
-interface DigitBoxProps {
+export enum DigitBoxSize {
+  Small = 'small',
+  Medium = 'medium',
+  Large = 'large',
+}
+
+export enum DigitBoxVariant {
+  Default = 'default',
+  Highlighted = 'highlighted',
+  Correct = 'correct',
+  Wrong = 'wrong',
+}
+
+export interface DigitBoxProps {
   digit: number | string;
   size?: DigitBoxSize;
   variant?: DigitBoxVariant;

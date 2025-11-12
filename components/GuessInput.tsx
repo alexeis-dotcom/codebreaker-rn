@@ -1,10 +1,9 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import DigitBox from './DigitBox';
+import DigitBox, { DigitBoxSize } from './DigitBox';
 import { Colors, Spacing, BorderRadius, FontSizes } from '../constants/theme';
-import { DigitBoxSize } from '../types/components';
 
-interface GuessInputProps {
+export interface GuessInputProps {
   code: (number | null)[];
   onCodeChange: (code: (number | null)[]) => void;
   onSubmit?: () => void;

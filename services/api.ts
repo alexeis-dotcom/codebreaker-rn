@@ -81,7 +81,7 @@ class ApiService {
     const guessString = guess.join('');
     return this.request<GuessResponse>(`/api/games/${gameId}/guess/`, {
       method: 'POST',
-      body: JSON.stringify({ code: guessString }),
+      body: JSON.stringify({ guess: guessString }),
     });
   }
 

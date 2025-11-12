@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet, ViewStyle } from 'react-native';
 import { Colors, Spacing, BorderRadius } from '../constants/theme';
 
-interface CardProps {
+export interface CardProps {
   children: React.ReactNode;
   style?: ViewStyle;
 }

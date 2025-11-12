@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View, SafeAreaView, ActivityIndicator, Text } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import Toast from 'react-native-toast-message';
+import { StyleSheet, View, ActivityIndicator, Text } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import SetupScreen from './screens/SetupScreen';
 import TransitionScreen from './screens/TransitionScreen';
 import GuessingScreen from './screens/GuessingScreen';
 import GameOverScreen from './screens/GameOverScreen';
 import { apiService } from './services/api';
+import { storageService } from './services/storage';
 import { Colors, FontSizes, Spacing } from './constants/theme';
 import { Guess, GameInfo } from './types/game';
-import { convertApiGuessToGuess, convertApiGameToGame } from './types/api';
-import { toastConfig } from './components/toastConfig';
+import { convertApiGuessToGuess, convertApiGameToGame } from './services/mappers';
+import Toast, { useToast } from './components/toastConfig';
 
 enum GamePhase {
   Setup = 'SETUP',
@@ -20,40 +20,23 @@ enum GamePhase {
   Loading = 'LOADING',
 }
 
-const CURRENT_GAME_ID_STORAGE_KEY = 'CURRENT_GAME_ID';
-
 export default function App() {
   const [gamePhase, setGamePhase] = useState<GamePhase>(GamePhase.Loading);
   const [gameInfo, setGameInfo] = useState<GameInfo | null>(null);
-  const [secretCode, setSecretCode] = useState<number[]>([]);
   const [guesses, setGuesses] = useState<Guess[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const showErrorToast = (title: string, message?: string) => {
-    Toast.show({
-      type: 'error',
-      text1: title,
-      ...(message ? { text2: message } : {}),
-      topOffset: 60,
-    });
-  };
+  const { showErrorToast } = useToast();
 
   useEffect(() => {
     const restoreGame = async () => {
       let shouldResetLoading = false;
       setError(null);
-      try {
-        const storedGameId = await AsyncStorage.getItem(CURRENT_GAME_ID_STORAGE_KEY);
-        if (!storedGameId) {
-          setGamePhase(GamePhase.Setup);
-          setLoading(false);
-          return;
-        }
 
-        const parsedGameId = Number(storedGameId);
-        if (Number.isNaN(parsedGameId)) {
-          await AsyncStorage.removeItem(CURRENT_GAME_ID_STORAGE_KEY);
+      try {
+        const storedGameId = await storageService.getGameId();
+        if (!storedGameId) {
           setGamePhase(GamePhase.Setup);
           setLoading(false);
           return;
@@ -63,8 +46,8 @@ export default function App() {
         setLoading(true);
 
         const [game, historyResponse] = await Promise.all([
-          apiService.getGame(parsedGameId),
-          apiService.getHistory(parsedGameId),
+          apiService.getGame(storedGameId),
+          apiService.getHistory(storedGameId),
         ]);
 
         const restoredGameInfo = convertApiGameToGame(game);
@@ -72,18 +55,17 @@ export default function App() {
 
         setGameInfo(restoredGameInfo);
         setGuesses(restoredGuesses);
-        setSecretCode(game.code.split('').map(Number));
 
         if (restoredGameInfo.isSolved || restoredGameInfo.remainingAttempts === 0) {
           setGamePhase(GamePhase.GameOver);
-          await AsyncStorage.removeItem(CURRENT_GAME_ID_STORAGE_KEY);
+          await storageService.removeGameId();
         } else {
           setGamePhase(GamePhase.Guessing);
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to restore game');
         console.error('Error restoring game:', err);
-        await AsyncStorage.removeItem(CURRENT_GAME_ID_STORAGE_KEY);
+        await storageService.removeGameId();
       } finally {
         if (shouldResetLoading) {
           setLoading(false);
@@ -98,19 +80,17 @@ export default function App() {
     try {
       const game = await apiService.createGame(code);
       const gameInfoData = convertApiGameToGame(game);
-      await AsyncStorage.setItem(CURRENT_GAME_ID_STORAGE_KEY, gameInfoData.id.toString());
+      await storageService.saveGameId(gameInfoData.id);
       setGameInfo(gameInfoData);
-      setSecretCode(code);
       setGamePhase(GamePhase.Transition);
     } catch (err) {
       console.error('Error creating game:', err);
-      showErrorToast('Unable to create game', err instanceof Error ? err.message : undefined);
+      showErrorToast('Unable to create game');
     }
   };
 
   const handleStartGuessing = async () => {
     if (!gameInfo) return;
-    setLoading(true);
     try {
       const historyResponse = await apiService.getHistory(gameInfo.id);
       const convertedGuesses = historyResponse.history.map(convertApiGuessToGuess);
@@ -118,9 +98,7 @@ export default function App() {
       setGamePhase(GamePhase.Guessing);
     } catch (err) {
       console.error('Error loading history:', err);
-      showErrorToast('Unable to load history', err instanceof Error ? err.message : undefined);
-    } finally {
-      setLoading(false);
+      showErrorToast('Unable to load history');
     }
   };
 
@@ -135,7 +113,7 @@ export default function App() {
       setGameInfo(updatedGame);
 
       if (updatedGame.isSolved || updatedGame.remainingAttempts === 0) {
-        await AsyncStorage.removeItem(CURRENT_GAME_ID_STORAGE_KEY);
+        await storageService.removeGameId();
         setGamePhase(GamePhase.GameOver);
       }
     } catch (err) {
@@ -145,16 +123,10 @@ export default function App() {
   };
 
   const handlePlayAgain = async () => {
-    try {
-      await AsyncStorage.removeItem(CURRENT_GAME_ID_STORAGE_KEY);
-    } catch (storageError) {
-      console.error('Error clearing stored game id:', storageError);
-    }
+    await storageService.removeGameId();
     setGamePhase(GamePhase.Setup);
     setGameInfo(null);
-    setSecretCode([]);
     setGuesses([]);
-    setError(null);
   };
 
   const getBackgroundColor = () => {
@@ -184,49 +156,45 @@ export default function App() {
       );
     }
 
-    switch (gamePhase) {
-      case GamePhase.Setup:
-        return <SetupScreen onCodeSet={handleCodeSet} loading={loading} />;
-      case GamePhase.Transition:
-        return <TransitionScreen onStartGuessing={handleStartGuessing} />;
-      case GamePhase.Guessing:
-        if (!gameInfo) {
-          return null;
-        }
-
-        return (
-          <GuessingScreen
-            guesses={guesses}
-            remainingAttempts={gameInfo.remainingAttempts}
-            onSubmitGuess={handleSubmitGuess}
-            loading={loading}
-          />
-        );
-      case GamePhase.GameOver: {
-        if (!gameInfo) {
-          return null;
-        }
-
-        return (
-          <GameOverScreen
-            isVictory={gameInfo.isSolved}
-            secretCode={secretCode}
-            onPlayAgain={handlePlayAgain}
-          />
-        );
-      }
-      default:
-        return null;
+    if (gamePhase === GamePhase.Setup) {
+      return <SetupScreen onCodeSet={handleCodeSet} loading={loading} />;
     }
+
+    if (gamePhase === GamePhase.Transition) {
+      return <TransitionScreen onStartGuessing={handleStartGuessing} />;
+    }
+
+    if (gameInfo && gamePhase === GamePhase.Guessing) {
+      return (
+        <GuessingScreen
+          guesses={guesses}
+          remainingAttempts={gameInfo.remainingAttempts}
+          onSubmitGuess={handleSubmitGuess}
+          loading={loading}
+        />
+      );
+    }
+
+    if (gameInfo && gamePhase === GamePhase.GameOver) {
+      return (
+        <GameOverScreen
+          isVictory={gameInfo.isSolved}
+          secretCode={gameInfo.code}
+          onPlayAgain={handlePlayAgain}
+        />
+      );
+    }
+
+    return null;
   };
 
   return (
-    <>
-      <SafeAreaView style={[styles.container, { backgroundColor: getBackgroundColor() }]}>
+    <SafeAreaProvider>
+      <SafeAreaView style={[styles.container, { backgroundColor: getBackgroundColor() }]} edges={['top', 'bottom']}>
         <View style={styles.content}>{renderScreen()}</View>
+        <Toast />
       </SafeAreaView>
-      <Toast config={toastConfig} />
-    </>
+    </SafeAreaProvider>
   );
 }
 

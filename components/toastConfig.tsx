@@ -1,5 +1,5 @@
-import React from 'react';
-import { BaseToast, ErrorToast, ToastConfig } from 'react-native-toast-message';
+import React, { useCallback } from 'react';
+import RNToast, { BaseToast, ErrorToast, ToastConfig } from 'react-native-toast-message';
 import { Colors, FontSizes, Spacing } from '../constants/theme';
 
 const baseContentStyle = {
@@ -17,7 +17,7 @@ const baseText2Style = {
   color: Colors.textSecondary,
 };
 
-export const toastConfig: ToastConfig = {
+const toastConfig: ToastConfig = {
   success: (props) => (
     <BaseToast
       {...props}
@@ -38,3 +38,31 @@ export const toastConfig: ToastConfig = {
   ),
 };
 
+const Toast = () => <RNToast config={toastConfig} />
+
+export const useToast = () => {
+  const showToast = useCallback((type: 'success' | 'error', title: string, message?: string) => {
+      RNToast.show({
+        type,
+        text1: title,
+        text2: message,
+        topOffset: 60,
+      });
+    }, []);
+
+  const showErrorToast = useCallback((title: string, message?: string) => {
+    showToast('error', title, message);
+  }, [showToast]);
+
+  const showSuccessToast = useCallback((title: string, message?: string) => {
+    showToast('success', title, message);
+  }, [showToast]);
+  
+
+  return {
+    showErrorToast,
+    showSuccessToast,
+  }
+}
+
+export default Toast;

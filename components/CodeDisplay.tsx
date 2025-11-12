@@ -1,10 +1,11 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import DigitBox from './DigitBox';
+import DigitBox, { DigitBoxSize, DigitBoxVariant } from './DigitBox';
 import { Colors, Spacing, FontSizes } from '../constants/theme';
-import { DigitBoxSize, DigitBoxVariant } from '../types/components';
 
-interface CodeDisplayProps {
+export { DigitBoxSize, DigitBoxVariant }; 
+
+export interface CodeDisplayProps {
   code: number[];
   label?: string;
   size?: DigitBoxSize;
